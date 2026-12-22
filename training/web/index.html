@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Justins Training</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg">
+<meta name="theme-color" content="#e8ebea" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#14191b" media="(prefers-color-scheme:dark)">
+<style>
+:root{--bg:#e8ebea;--fl:#fff;--fl2:#dde2e1;--tx:#14201f;--tx2:#50605e;--li:#c9d1cf;--ak:#0b5d57;--akt:#fff;--gr:#f4c20d;--grt:#1b1600;--rot:#b3341f;color-scheme:light dark;
+--z:"Roboto Condensed",sans-serif-condensed,"Arial Narrow",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#14191b;--fl:#1e2527;--fl2:#2b3437;--tx:#edf2f0;--tx2:#a4b3b0;--li:#38444680;--ak:#5cc8bb;--akt:#062320;--gr:#f4c20d;--rot:#ff8d75}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:10px 16px;background:var(--fl2);font-weight:600;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+button:disabled{opacity:.5}
+.pri{background:var(--ak);color:var(--akt)}.gelb{background:var(--gr);color:var(--grt)}.leise{background:none;color:var(--ak)}.voll{width:100%}
+h1,h2,h3{font-family:var(--z);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:34px;font-weight:700}h2{font-size:23px}h3{font-size:18px}
+p{margin:0}.kl{font-size:14px;color:var(--tx2)}
+main{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 110px;display:flex;flex-direction:column;gap:18px}
+.karte{background:var(--fl);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.reihe{display:flex;gap:10px;align-items:center}.zw{justify-content:space-between}.wrap{flex-wrap:wrap}.reihe>.f{flex:1;min-width:0}
+nav{position:fixed;inset:auto 0 0;background:var(--fl);border-top:1px solid var(--li);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px;z-index:5}
+nav button{flex:1;max-width:150px;background:none;color:var(--tx2);font-size:14px;padding:6px 2px}
+nav button[aria-current]{background:var(--ak);color:var(--akt)}
+.ue{list-style:none;margin:0;padding:0}.ue li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid var(--li)}.ue li:first-child{border:0}
+.ue .z{font:600 17px var(--z);font-variant-numeric:tabular-nums;white-space:nowrap}
+.marke{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--fl2);white-space:nowrap}.marke.ok{background:var(--ak);color:var(--akt)}.marke.g{background:var(--gr);color:var(--grt)}
+.woche{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.woche div{background:var(--fl);border-radius:10px;text-align:center;padding:8px 0;font-size:13px;color:var(--tx2)}.woche b{display:block;font:700 19px var(--z);color:var(--tx)}
+.woche .plan{box-shadow:inset 0 -4px var(--gr)}.woche .fertig{background:var(--ak);color:var(--akt)}.woche .fertig b{color:inherit}.woche .jetzt{outline:2px solid var(--tx)}
+#lauf{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto}
+#lauf .in{max-width:640px;min-height:100%;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.gross{font:700 96px/1 var(--z);font-variant-numeric:tabular-nums;text-align:center}
+.step{display:grid;grid-template-columns:72px 1fr 72px;align-items:center}.step button{height:72px;font-size:32px;padding:0}
+.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.drei button{min-height:64px;padding:8px 4px}
+.balken{display:flex;gap:4px}.balken i{flex:1;height:6px;border-radius:3px;background:var(--fl2)}.balken i.a{background:var(--ak)}.balken i.j{background:var(--gr)}
+.unten{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.blase{max-width:88%;padding:10px 14px;border-radius:16px;background:var(--fl);white-space:pre-wrap;overflow-wrap:anywhere}.blase.ich{align-self:flex-end;background:var(--ak);color:var(--akt)}
+.chat{display:flex;flex-direction:column;gap:10px}
+#eingabe{position:fixed;inset:auto 0 calc(61px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 16px;z-index:4}#eingabe>div{max-width:608px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+textarea,input,select{width:100%;background:var(--fl);border:1px solid var(--li);border-radius:12px;padding:11px 12px;min-height:48px}textarea{resize:none}
+input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--ak);flex:none}input[type=time]{width:auto}
+.auf{background:var(--rot);color:#fff}@media(prefers-color-scheme:dark){.auf{color:#2a0800}}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:var(--tx);color:var(--bg);border-radius:12px;padding:12px 16px;z-index:20}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--ak)}
+svg text{font:12px Roboto,sans-serif;fill:var(--tx2)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="eingabe" hidden></div>
+<nav id="nav" hidden></nav>
+<div id="lauf" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), app=$("#app"), N=window.TrainNative||null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const TAGE=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"], EINH={wdh:"Wdh.",sek:"Sek.",min:"Min."};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const heute=()=>iso(new Date()), dat=s=>new Date(s+"T12:00:00"), plus=(s,n)=>{const d=dat(s);d.setDate(d.getDate()+n);return iso(d)};
+const kurz=s=>dat(s).toLocaleDateString("de-DE",{day:"numeric",month:"short"}), montag=s=>plus(s,-((dat(s).getDay()+6)%7));
+const zahl=x=>String(x).replace(".",",");
+let code=LS.get("code",""), S=LS.get("stand",null), Q=LS.get("queue",[]), L=LS.get("lauf",null), seite="heute", online=true, tId;
+function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tId);tId=setTimeout(()=>e.hidden=true,4000)}
+
+/* ---- Server ---- */
+async function api(m,p,b){
+  const r=await fetch(p,{method:m,headers:{Authorization:"Bearer "+code,...(b?{"Content-Type":"application/json"}:{})},body:b?JSON.stringify(b):undefined,cache:"no-store"});
+  const j=await r.json().catch(()=>({fehler:"Der Server antwortet nicht richtig."}));
+  if(!r.ok){const e=new Error(j.fehler||"Fehler "+r.status);e.status=r.status;throw e}
+  return j;
+}
+/* Was unterwegs ohne Netz eingetragen wird, wartet in der Schlange und geht später raus. */
+let sendet=false;
+async function sende(){
+  if(sendet) return; sendet=true;
+  try{while(Q.length){const o=Q[0];
+    try{await api(o.m,o.p,o.b)}catch(e){if(!e.status||e.status>=500||e.status===401) throw e; toast("Nicht gespeichert: "+e.message)}
+    Q.shift();LS.set("queue",Q)}online=true}
+  catch(e){online=false}
+  sendet=false;
+}
+function rein(m,p,b){Q.push({m,p,b});LS.set("queue",Q);LS.set("stand",S);sende()}
+async function lade(){
+  await sende(); if(Q.length) return;
+  try{const neu=await api("GET","/api/stand");if(!Q.length){S=neu;LS.set("stand",S)}online=true;erinnern();if(!L&&!nimmt&&!denkt&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))) zeige()}
+  catch(e){online=false;if(e.status===401) anmelden("Der Zugangscode stimmt nicht.");else if(!S) anmelden("Der Server ist gerade nicht erreichbar.")}
+}
+
+/* ---- Plan ---- */
+const ueb=id=>S.plan.uebungen.find(u=>u.id===id)||{id,name:id,art:"wdh",tipp:""};
+const woche=t=>Math.max(1,Math.floor(Math.round((dat(t)-dat(S.plan.planStart))/864e5)/7)+1);
+const leichteWoche=w=>!!S.plan.blockWochen&&w%S.plan.blockWochen===0;
+const slots=(e,w)=>e.slots.map(s=>{const v=s.varianten[(w-1)%s.varianten.length];return{slot:s.id,muskel:s.muskel,haupt:s.haupt,u:v.u,ziel:v.ziel,pause:s.pause,n:leichteWoche(w)&&s.saetze>2?s.saetze-1:s.saetze}});
+const zielT=z=>z[0]===z[1]?zahl(z[0]):zahl(z[0])+"–"+zahl(z[1]);
+const inWoche=(e,t)=>S.trainings.find(x=>x.einheit===e.id&&x.datum>=montag(t)&&x.datum<=plus(montag(t),6));
+const min=z=>{const[a,b]=z.split(":");return +a*60+ +b}, ruht=(tag,z)=>(S.plan.ruhe||[]).some(r=>r.tag===tag&&min(z)>=min(r.von)&&min(z)<=min(r.bis));
+const zeitVon=e=>(S.einst.zeiten||{})[e.id]||e.zeit;
+function letzte(u,ohne){for(const t of S.trainings){if(t.id===ohne) continue;const s=t.saetze.filter(x=>x.u===u);if(s.length) return{datum:t.datum,s}}return null}
+/* Vorschlag: oberes Ziel in allen Sätzen geschafft und nicht schwer → steigern */
+function vorschlag(sl,ohne){
+  const u=ueb(sl.u), l=letzte(sl.u,ohne);
+  if(!l) return{wert:sl.ziel[0],kg:0,text:u.kg?"Erstes Mal: Nimm ein Gewicht, bei dem noch 2 bis 3 Wiederholungen gehen würden.":"Erstes Mal: Fang beim unteren Ziel an."};
+  const w=l.s.map(x=>x.wert), kg=Math.max(...l.s.map(x=>x.kg||0)), schwer=l.s.filter(x=>x.gefuehl==="schwer").length, vor="Letztes Mal "+w.map(zahl).join(", ")+(kg?" mit "+zahl(kg)+" kg":"")+". ";
+  if(u.art==="min") return{wert:sl.ziel[0],kg:0,text:""};
+  if(w.length>=sl.n&&w.every(x=>x>=sl.ziel[1])&&!schwer) return{wert:sl.ziel[0],kg,text:vor+(u.kg?"Nimm heute etwas mehr Gewicht.":"Zeit zum Steigern: "+(u.steigern||"eine Wiederholung mehr")+".")};
+  if(schwer>l.s.length/2) return{wert:Math.max(sl.ziel[0],Math.min(...w)),kg,text:vor+"Das war schwer, heute gleich viel und sauber."};
+  return{wert:Math.min(sl.ziel[1],Math.max(sl.ziel[0],Math.min(...w)+1)),kg,text:vor+"Versuch heute in einem Satz eins mehr."};
+}
+
+/* ---- Erinnerungen (macht das Handy selbst, auch ohne Internet) ---- */
+function erinnern(){
+  if(!N||!S) return;
+  const an=S.einst.an!==false, hat=S.trainings.filter(t=>t.datum>=montag(heute()));
+  N.erinnerungen(JSON.stringify({an,ab:S.plan.planStart,ruhe:S.plan.ruhe||[],erledigt:hat.map(t=>t.einheit+"@"+montag(t.datum)),
+    liste:S.plan.einheiten.filter(e=>!ruht(e.tag,zeitVon(e))).map(e=>({id:e.id,tag:e.tag,zeit:zeitVon(e),titel:e.titel+(e.optional?" (wenn du Zeit hast)":""),text:"Etwa "+e.dauer+" Minuten. Dein Plan steht bereit."}))}));
+}
+
+/* ---- Seiten ---- */
+function anmelden(f){
+  $("#nav").hidden=true;$("#eingabe").hidden=true;
+  app.innerHTML=`<h1>Justins Training</h1><form class="karte" id="login"><label for="code">Zugangscode</label><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false">${f?`<p style="color:var(--rot)">${esc(f)}</p>`:""}<button class="pri">Verbinden</button></form>`;
+  $("#login").onsubmit=async e=>{e.preventDefault();code=$("#code").value.trim();if(!code) return;const b=e.target.querySelector("button");b.disabled=true;b.textContent="Verbinde …";
+    try{S=await api("GET","/api/stand");LS.set("code",code);LS.set("stand",S);if(N&&N.erlauben) N.erlauben();erinnern();zeige()}
+    catch(x){anmelden(x.status===401?"Der Zugangscode stimmt nicht.":"Der Server ist gerade nicht erreichbar.")}};
+}
+const SEITEN={heute:"Heute",plan:"Plan",verlauf:"Verlauf",coach:"Coach"};
+function zeige(s){
+  if(s){seite=s;scrollTo(0,0)}
+  const n=$("#nav");n.hidden=false;n.innerHTML=Object.entries(SEITEN).map(([k,t])=>`<button data-s="${k}" ${k===seite?'aria-current="page"':""}>${t}</button>`).join("");
+  n.querySelectorAll("button").forEach(b=>b.onclick=()=>zeige(b.dataset.s));
+  $("#eingabe").hidden=seite!=="coach";
+  ({heute:sHeute,plan:sPlan,verlauf:sVerlauf,coach:sCoach})[seite]();
+}
+const uListe=(e,w)=>`<ul class="ue">${slots(e,w).map(s=>`<li><span>${esc(ueb(s.u).name)}<br><span class="kl">${esc(s.muskel)}</span></span><span class="z">${s.n>1?s.n+" × ":""}${zielT(s.ziel)} ${EINH[ueb(s.u).art]}</span></li>`).join("")}</ul>`;
+function sHeute(){
+  const t=heute(), vor=t<S.plan.planStart, w=woche(t), mo=montag(t), P=S.plan.einheiten;
+  const h=P.find(e=>e.tag===dat(t).getDay()), fertigH=h&&S.trainings.find(x=>x.einheit===h.id&&x.datum===t);
+  const idx=e=>(e.tag+6)%7, offen=[...P].sort((a,b)=>idx(a)-idx(b)).filter(e=>!inWoche(e,t));
+  const jetzt=(dat(t).getDay()+6)%7, sort1=[...P].sort((a,b)=>idx(a)-idx(b)), naechste=vor?sort1[0]:(h&&!fertigH&&!vor&&offen.includes(h))?h:offen.find(e=>idx(e)>jetzt)||sort1[0];
+  const tage=[...Array(7)].map((_,i)=>{const d=plus(mo,i),f=S.trainings.some(x=>x.datum===d),p=d>=S.plan.planStart&&P.some(e=>idx(e)===i);
+    return `<div class="${f?"fertig":p?"plan":""} ${d===t?"jetzt":""}">${TAGE[(i+1)%7].slice(0,2)}<b>${dat(d).getDate()}</b></div>`}).join("");
+  const heuteDran=naechste===h&&h&&!vor&&!fertigH, nachholen=vor?[]:offen.filter(e=>idx(e)<jetzt&&!e.optional&&e!==naechste);
+  const nw=vor?1:heuteDran?w:woche(idx(naechste)>jetzt?plus(mo,idx(naechste)):plus(mo,7+idx(naechste)));
+  app.innerHTML=`<header><p class="kl">${dat(t).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}${vor?"":" · Woche "+w}</p>
+  <h1>${L?"Training läuft":vor?"Los geht's am "+kurz(S.plan.planStart):fertigH?"Geschafft für heute":heuteDran?esc(h.titel):"Heute ist Pause"}</h1></header>
+  ${online?"":`<p class="kl">Kein Internet. Du kannst trotzdem trainieren, alles wird später gespeichert.</p>`}
+  ${L?`<button class="gelb voll" id="weiter">Training fortsetzen</button>`:""}
+  <div class="woche">${tage}</div>
+  ${leichteWoche(w)&&!vor?`<p class="karte">Leichte Woche: überall ein Satz weniger, damit du dich erholst.</p>`:""}
+  ${S.plan.nachricht?`<section class="karte"><h3>Nachricht von Claude</h3><p style="white-space:pre-wrap">${esc(S.plan.nachricht.text)}</p></section>`:""}
+  <section class="karte"><div class="reihe zw"><h2>${heuteDran?"Dein Plan":"Als Nächstes: "+esc(naechste.titel)}</h2>${naechste.optional?`<span class="marke">wenn Zeit ist</span>`:""}</div>
+  <p class="kl">${heuteDran?"":TAGE[naechste.tag]+", "}${zeitVon(naechste)} Uhr · etwa ${naechste.dauer} Minuten</p>${uListe(naechste,nw)}
+  <button class="${heuteDran?"pri":""} voll" data-start="${naechste.id}">${heuteDran?"Training starten":"Jetzt schon machen"}</button></section>
+  ${nachholen.length?`<section class="karte"><h3>Noch offen diese Woche</h3>${nachholen.map(e=>`<div class="reihe zw"><span>${esc(e.titel)}</span><button data-start="${e.id}">Nachholen</button></div>`).join("")}</section>`:""}`;
+  startKnoepfe(); if(L) $("#weiter").onclick=()=>zeigeLauf();
+}
+function startKnoepfe(){app.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{if(L){toast("Es läuft schon ein Training.");return zeigeLauf()}starte(b.dataset.start)})}
+let wVer=0;
+function sPlan(){
+  const t=plus(heute()<S.plan.planStart?S.plan.planStart:heute(),wVer*7), w=woche(t), idx=e=>(e.tag+6)%7;
+  app.innerHTML=`<header><h1>Woche ${w}</h1><p class="kl">${kurz(montag(t))} bis ${kurz(plus(montag(t),6))}${leichteWoche(w)?" · leichte Woche":""}</p></header>
+  <div class="reihe"><button class="f" id="wz" ${w<=1?"disabled":""}>Vorige</button><button class="f" id="wv">Nächste</button></div>
+  ${[...S.plan.einheiten].sort((a,b)=>idx(a)-idx(b)).map(e=>{const f=inWoche(e,t);return `<section class="karte"><div class="reihe zw"><h2>${TAGE[e.tag]}</h2>${f?`<span class="marke ok">erledigt</span>`:e.optional?`<span class="marke">wenn Zeit ist</span>`:""}</div><h3>${esc(e.titel)}</h3>${uListe(e,w)}${wVer||f?"":`<button data-start="${e.id}">Dieses Training starten</button>`}</section>`}).join("")}
+  <section class="karte"><h2>Erinnerungen</h2>${N?`<label class="reihe zw">Aufs Handy erinnern<input type="checkbox" id="an" ${S.einst.an!==false?"checked":""}></label>`:`<p class="kl">Erinnerungen kommen nur in der installierten Android-App.</p>`}
+  ${S.plan.einheiten.map(e=>`<label class="reihe zw"><span>${TAGE[e.tag]}: ${esc(e.titel)}</span><input type="time" data-z="${e.id}" value="${zeitVon(e)}"></label>`).join("")}
+  ${(S.plan.ruhe||[]).length?`<p class="kl">Nie gestört wirst du: ${S.plan.ruhe.map(r=>TAGE[r.tag]+" "+r.von+" bis "+r.bis).join(", ")}.</p>`:""}</section>`;
+  $("#wz").onclick=()=>{wVer--;sPlan()};$("#wv").onclick=()=>{wVer++;sPlan()};startKnoepfe();
+  const speichern=()=>{rein("PUT","/api/einst",S.einst);erinnern()};
+  if($("#an")) $("#an").onchange=e=>{S.einst.an=e.target.checked;if(e.target.checked&&N.erlauben) N.erlauben();speichern()};
+  app.querySelectorAll("[data-z]").forEach(i=>i.onchange=()=>{const e=S.plan.einheiten.find(x=>x.id===i.dataset.z);
+    if(!i.value||ruht(e.tag,i.value)){toast(i.value?"Das liegt in deiner Ruhezeit.":"Bitte eine Uhrzeit wählen.");i.value=zeitVon(e);return}
+    S.einst={an:S.einst.an!==false,zeiten:{...(S.einst.zeiten||{}),[e.id]:i.value}};speichern();toast("Gespeichert")});
+}
+let vU=null;
+function sVerlauf(){
+  const T=S.trainings, dabei=S.plan.uebungen.filter(u=>u.art!=="min"&&T.some(t=>t.saetze.some(s=>s.u===u.id)));
+  if(!vU||!dabei.some(u=>u.id===vU)) vU=(dabei.find(u=>u.id==="dips")||dabei[0]||{}).id;
+  let kurve="";
+  if(vU){const u=ueb(vU), mitKg=T.some(t=>t.saetze.some(s=>s.u===vU&&s.kg)), P=T.filter(t=>t.saetze.some(s=>s.u===vU)).slice(0,20).reverse().map(t=>({d:t.datum,y:Math.max(...t.saetze.filter(s=>s.u===vU).map(s=>mitKg?s.kg||0:s.wert))}));
+    const mx=Math.max(1,...P.map(p=>p.y)), X=i=>P.length<2?160:14+i*292/(P.length-1), Y=y=>96-y/mx*72;
+    kurve=`<p class="kl">${mitKg?"Schwerstes Gewicht in kg":"Bester Satz in "+EINH[u.art]}</p><svg viewBox="0 0 320 120" role="img" aria-label="Verlauf ${esc(u.name)}"><line x1="8" x2="312" y1="96" y2="96" stroke="var(--li)"/><polyline fill="none" stroke="var(--ak)" stroke-width="2.5" points="${P.map((p,i)=>X(i)+","+Y(p.y)).join(" ")}"/>${P.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="4" fill="var(--ak)"/>${i===0||i===P.length-1?`<text x="${X(i)}" y="${Y(p.y)-9}" text-anchor="middle">${zahl(p.y)}</text>`:""}`).join("")}<text x="8" y="114">${kurz(P[0].d)}</text>${P.length>1?`<text x="312" y="114" text-anchor="end">${kurz(P[P.length-1].d)}</text>`:""}</svg>`}
+  app.innerHTML=`<h1>Verlauf</h1>${T.length?`${vU?`<section class="karte"><label for="vu" class="kl">Übung</label><select id="vu">${dabei.map(u=>`<option value="${u.id}" ${u.id===vU?"selected":""}>${esc(u.name)}</option>`).join("")}</select>${kurve}</section>`:""}
+  ${T.slice(0,40).map(t=>{const m=new Map();t.saetze.forEach(s=>m.set(s.u,[...(m.get(s.u)||[]),s]));return `<details class="karte"><summary><span>${kurz(t.datum)} · ${esc(t.titel)}${t.grad?" · Stufe "+esc(t.grad):""}</span></summary><ul class="ue">${[...m].map(([u,s])=>`<li><span>${esc(ueb(u).name)}</span><span class="z">${s.map(x=>zahl(x.wert)+(x.kg?"×"+zahl(x.kg)+"kg":"")).join("  ")}</span></li>`).join("")}</ul>${t.notiz?`<p>${esc(t.notiz)}</p>`:""}<button class="leise" data-weg="${esc(t.id)}">Eintrag löschen</button></details>`}).join("")}`
+  :`<p>Hier siehst du nach dem ersten Training, was du geschafft hast und wie du dich steigerst.</p>`}`;
+  if($("#vu")) $("#vu").onchange=e=>{vU=e.target.value;sVerlauf()};
+  app.querySelectorAll("[data-weg]").forEach(b=>b.onclick=()=>{if(!b.dataset.ja){b.dataset.ja=1;b.textContent="Wirklich löschen?";return}S.trainings=S.trainings.filter(t=>t.id!==b.dataset.weg);rein("DELETE","/api/training/"+encodeURIComponent(b.dataset.weg));erinnern();sVerlauf()});
+}
+
+/* ---- Coach mit Sprachnachricht ---- */
+let nimmt=null, denkt=false;
+function ideeKarte(i){const st={offen:"wartet auf Claude",eingebaut:"eingebaut",abgelehnt:"nicht eingebaut"}[i.status];
+  return `<div class="karte"><div class="reihe zw"><h3>${esc(i.kurz)}</h3><span class="marke ${i.status==="eingebaut"?"ok":i.status==="offen"?"g":""}">${st}</span></div>
+  <p class="kl">${[i.urteil&&"Einschätzung: "+i.urteil,i.tag&&"passt am "+i.tag,i.zuViel&&"wird sonst zu viel",i.ersetzt&&"statt "+i.ersetzt].filter(Boolean).map(esc).join(" · ")}</p>${i.antwortClaude?`<p><b>Claude:</b> ${esc(i.antwortClaude)}</p>`:""}</div>`}
+function sCoach(){
+  app.innerHTML=`<header><h1>Coach</h1><p class="kl">Sprich oder schreib deine Idee. Du bekommst gleich eine erste Einschätzung, Claude passt danach den Plan an.</p></header>
+  ${S.ideen.length?`<details><summary>Deine Ideen (${S.ideen.filter(i=>i.status==="offen").length} offen)</summary><div class="chat">${[...S.ideen].reverse().slice(0,20).map(ideeKarte).join("")}</div></details>`:""}
+  <div class="chat">${S.chat.map(c=>`<div class="blase ${c.von==="ich"?"ich":""}">${esc(c.text)}</div>${c.idee?(i=>i?ideeKarte(i):"")(S.ideen.find(x=>x.id===c.idee)):""}`).join("")}${denkt?`<div class="blase">${denkt}</div>`:""}</div>`;
+  const E=$("#eingabe"), alt=E.querySelector("textarea")?.value||"";
+  E.innerHTML=nimmt?`<div><button class="leise" id="ab">Abbrechen</button><button class="auf f" style="flex:1" id="stopp">Aufnahme senden <span id="sek">0:00</span></button></div>`
+   :`<div><textarea rows="1" id="tx" aria-label="Nachricht an den Coach" placeholder="Nachricht"></textarea><button id="mik" ${denkt?"disabled":""}>Sprechen</button><button class="pri" id="los" ${denkt?"disabled":""}>Senden</button></div>`;
+  if(nimmt){$("#ab").onclick=()=>stoppe(false);$("#stopp").onclick=()=>stoppe(true)}
+  else{$("#tx").value=alt;$("#mik").onclick=aufnahme;$("#los").onclick=()=>{const t=$("#tx").value.trim();if(t){$("#tx").value="";frage({text:t})}}}
+  if(S.chat.length) requestAnimationFrame(()=>scrollTo(0,document.body.scrollHeight));
+}
+async function frage(b){
+  if(b.text) S.chat.push({von:"ich",text:b.text});
+  denkt=b.audio?"Ich höre mir das an …":"Ich denke nach …";if(seite==="coach") sCoach();
+  try{const r=await api("POST","/api/coach",b);if(b.audio) S.chat.push({von:"ich",text:r.text});S.chat.push({von:"coach",text:r.antwort,idee:r.idee&&r.idee.id});if(r.idee) S.ideen.push(r.idee);LS.set("stand",S);denkt=false}
+  catch(e){denkt=false;if(b.text){S.chat.pop();const t=$("#tx");if(t) t.value=b.text}toast(e.status?e.message:"Kein Internet. Die Nachricht wurde nicht gesendet.")}
+  if(seite==="coach") sCoach();
+}
+async function aufnahme(){
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true}})}catch(e){return toast("Bitte erlaube der App das Mikrofon.")}
+  const teile=[], r=new MediaRecorder(st), ab=Date.now();
+  r.ondataavailable=e=>e.data.size&&teile.push(e.data);
+  nimmt={r,st,teile,uhr:setInterval(()=>{const s=Math.floor((Date.now()-ab)/1000),e=$("#sek");if(e) e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=170) stoppe(true)},250)};
+  r.start(1000);sCoach();
+}
+function stoppe(senden){
+  const n=nimmt;if(!n) return;nimmt=null;clearInterval(n.uhr);
+  n.r.onstop=async()=>{n.st.getTracks().forEach(t=>t.stop());if(!senden) return;
+    try{frage({audio:await alsWav(new Blob(n.teile,{type:n.r.mimeType}))})}catch(e){toast("Die Aufnahme hat nicht geklappt. Versuch es nochmal.")}};
+  n.r.stop();if(seite==="coach") sCoach();
+}
+/* 16 kHz mono WAV, das versteht das Sprachmodell sicher */
+async function alsWav(blob){
+  const ac=new AudioContext(), roh=await ac.decodeAudioData(await blob.arrayBuffer());ac.close();
+  const oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(roh.duration*16000)),16000), q=oc.createBufferSource();q.buffer=roh;q.connect(oc.destination);q.start();
+  const d=(await oc.startRendering()).getChannelData(0), v=new DataView(new ArrayBuffer(44+d.length*2)), s=(o,t)=>{for(let i=0;i<t.length;i++) v.setUint8(o+i,t.charCodeAt(i))};
+  s(0,"RIFF");v.setUint32(4,36+d.length*2,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,"data");v.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++) v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return new Promise((ok,nein)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(",")[1]);f.onerror=nein;f.readAsDataURL(new Blob([v]))});
+}
+
+/* ---- Training ---- */
+let ton=null, uhr=null;
+function piep(n=1){try{ton=ton||new AudioContext();ton.resume();for(let i=0;i<n;i++){const o=ton.createOscillator(),g=ton.createGain(),t=ton.currentTime+i*.28;o.frequency.value=i===n-1?1050:780;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ton.destination);o.start(t);o.stop(t+.22)}}catch(e){}
+  if(N) N.vibriere(n>1?500:120);else if(navigator.vibrate) navigator.vibrate(n>1?500:120)}
+function starte(id){
+  const e=S.plan.einheiten.find(x=>x.id===id), w=woche(heute());
+  L={id:"t-"+Date.now().toString(36),datum:heute(),einheit:id,titel:e.titel,typ:e.typ,woche:w,start:Date.now(),aufw:e.aufwaermen||"",slots:slots(e,w),i:-1,saetze:[],phase:"aufw"};
+  if(!L.aufw){L.i=0;L.phase="satz"}merkeL();piep();zeigeLauf();
+}
+const merkeL=()=>L?LS.set("lauf",L):LS.del("lauf");
+const satzNr=()=>L.saetze.filter(s=>s.slot===L.slots[L.i].slot).length+1;
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function zeigeLauf(){
+  clearInterval(uhr);const E=$("#lauf");E.hidden=false;E.scrollTop=0;if(N) N.wach(true);
+  const kopf=`<div class="reihe zw"><button class="leise" id="zu">Zurück</button><span class="kl">${esc(L.titel)}</span><button class="leise" id="ende">Beenden</button></div><div class="balken">${L.slots.map((_,i)=>`<i class="${i<L.i?"a":i===L.i?"j":""}"></i>`).join("")}</div>`;
+  const setze=h=>{E.innerHTML=`<div class="in">${kopf}${h}</div>`;$("#zu").onclick=zuLauf;$("#ende").onclick=()=>{L.phase="schluss";merkeL();zeigeLauf()}};
+  if(L.phase==="aufw"){setze(`<h1>Aufwärmen</h1><p>${esc(L.aufw)}</p><div class="unten"><button class="pri voll" id="w">Fertig aufgewärmt</button></div>`);$("#w").onclick=()=>{L.i=0;L.phase="satz";merkeL();piep();zeigeLauf()};return}
+  if(L.phase==="schluss") return schluss(setze);
+  const sl=L.slots[L.i], u=ueb(sl.u), nr=satzNr(), art=EINH[u.art];
+  if(L.phase==="pause"){
+    const neu=L.neu, naechst=ueb(sl.u).name;
+    setze(`<div style="text-align:center"><h1>Pause</h1><p class="kl">Danach: ${esc(naechst)}, ${sl.n>1?"Satz "+nr+" von "+sl.n:zielT(sl.ziel)+" "+art}</p></div><div class="gross" id="z" role="timer"></div>${neu?`<p class="karte">${esc(ueb(sl.u).tipp)}</p>`:""}<div class="unten"><div class="reihe"><button class="f" id="p30">30 Sek. mehr</button><button class="f pri" id="w">Weiter</button></div><button class="leise" id="rueck">Letzten Satz korrigieren</button></div>`);
+    const fertig=()=>{clearInterval(uhr);if(N) N.pauseStopp();L.phase="satz";merkeL();zeigeLauf()};
+    let letzter=99;const tick=()=>{const r=Math.ceil((L.bis-Date.now())/1000);if(r<=0){piep(3);return fertig()}$("#z").textContent=mmss(r);if(r<=3&&r<letzter) piep();letzter=r};
+    const melde=()=>N&&N.pauseStart(Math.max(0,L.bis-Date.now()),"Weiter mit "+naechst);
+    tick();if(L&&L.phase==="pause"){uhr=setInterval(tick,200);melde()}
+    if($("#p30")){$("#p30").onclick=()=>{L.bis+=30000;letzter=99;merkeL();melde();tick()};$("#w").onclick=fertig;
+    $("#rueck").onclick=()=>{const s=L.saetze.pop();L.i=L.slots.findIndex(x=>x.slot===s.slot);L.wert=s.wert;L.kg=s.kg||0;fertig()}}
+    return;
+  }
+  const v=vorschlag(sl), im=L.saetze.filter(s=>s.slot===sl.slot).pop();
+  let wert=L.wert??(im?im.wert:v.wert), kg=L.kg??(im?im.kg||0:v.kg);delete L.wert;delete L.kg;
+  const halten=u.art==="sek"||u.art==="min";
+  setze(`<div><p class="kl">${esc(sl.muskel)} · ${esc(u.geraet||"")}${u.seite?" · pro Seite":""}</p><h1>${esc(u.name)}</h1></div>
+  <div class="reihe wrap">${sl.n>1?`<span class="marke g">Satz ${nr} von ${sl.n}</span>`:""}<span class="marke">Ziel ${zielT(sl.ziel)} ${art}</span></div>
+  <p>${esc(u.tipp)}</p>${v.text?`<p class="kl">${esc(v.text)}</p>`:""}
+  <div><div class="step"><button id="m" aria-label="weniger">−</button><div class="gross" id="z">${zahl(wert)}</div><button id="p" aria-label="mehr">+</button></div><p class="kl" style="text-align:center">${u.art==="wdh"?"Wiederholungen":u.art==="sek"?"Sekunden":"Minuten"}</p></div>
+  ${u.art==="wdh"?`<label class="reihe zw"><span>Gewicht in kg${u.kg?"":" (zusätzlich)"}</span><input id="kg" inputmode="decimal" style="width:110px" placeholder="0" value="${kg?zahl(kg):""}"></label>`:""}
+  <div class="unten">${halten?`<button class="gelb voll" id="stoppuhr">Timer starten</button>`:""}<p class="kl" style="text-align:center">Geschafft? Wie war's?</p><div class="drei"><button data-g="leicht">Leicht</button><button class="pri" data-g="passt">Passt</button><button data-g="schwer">Schwer</button></div>
+  <div class="reihe">${(u.ersatz||[]).length&&nr===1?`<button class="leise f" id="tausch">Übung tauschen</button>`:""}<button class="leise f" id="aus">Überspringen</button></div></div>`);
+  const z=$("#z"), stelle=x=>{wert=Math.max(u.art==="wdh"?0:1,x);z.textContent=zahl(wert)}, sprung=u.art==="wdh"||u.art==="min"?1:5;
+  $("#m").onclick=()=>stelle(wert-sprung);$("#p").onclick=()=>stelle(wert+sprung);
+  if(halten) $("#stoppuhr").onclick=()=>{
+    clearInterval(uhr);const b=$("#stoppuhr"), f=u.art==="min"?60:1, ziel=Math.round(wert*f), vorl=u.art==="sek"?5:0, ab=Date.now()+vorl*1000;let l=99;piep();
+    $("#m").disabled=$("#p").disabled=true;if(N&&u.art==="min") N.pauseStart(ziel*1000,u.name+": Zeit ist um");
+    const aus=g=>{clearInterval(uhr);if(N) N.pauseStopp();$("#m").disabled=$("#p").disabled=false;stelle(Math.max(1,Math.round(g/f)));b.textContent="Timer starten"};
+    b.textContent="Stopp";b.onclick=()=>{aus(Math.max(0,(Date.now()-ab)/1000));b.onclick=null;zeitNeu()};const zeitNeu=()=>{L.wert=wert;zeigeLauf()};
+    const tick=()=>{const s=(Date.now()-ab)/1000;if(s<0){const r=Math.ceil(-s);z.textContent=r;if(r<l) piep();l=r;return}const r=Math.ceil(ziel-s);if(l<=5&&l!==99&&!tick.go&&vorl){tick.go=1;piep(2)}if(r<=0){piep(3);aus(ziel);return zeitNeu()}z.textContent=u.art==="min"?mmss(r):r};
+    tick();uhr=setInterval(tick,200)};
+  E.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{
+    clearInterval(uhr);if(N) N.pauseStopp();const k=$("#kg")?parseFloat($("#kg").value.replace(",","."))||0:0;
+    L.saetze.push({slot:sl.slot,u:u.id,wert,...(k?{kg:k}:{}),gefuehl:b.dataset.g});piep();weiter(satzNr()>sl.n,sl.pause)});
+  $("#aus").onclick=()=>weiter(true,0);
+  if($("#tausch")) $("#tausch").onclick=()=>{const l=[u.id,...u.ersatz.filter(x=>x!==u.id)];const e=l[1];
+    const b=$("#tausch").parentElement;b.innerHTML="";b.classList.add("wrap");l.slice(1).forEach(x=>{const k=document.createElement("button");k.textContent=ueb(x).name;k.onclick=()=>{const n=ueb(x);sl.u=x;if(n.art!==u.art) sl.ziel=n.art==="sek"?[15,30]:[8,12];else{const a=S.plan.einheiten.flatMap(e=>e.slots).flatMap(s=>s.varianten).find(v=>v.u===x);if(a) sl.ziel=a.ziel}merkeL();zeigeLauf()};b.append(k)})};
+}
+function weiter(naechste,pause){
+  L.neu=false;if(naechste){L.i++;L.neu=true}
+  if(L.i>=L.slots.length){L.i=L.slots.length;L.phase="schluss"}
+  else if(pause){L.phase="pause";L.bis=Date.now()+pause*1000}else L.phase="satz";
+  merkeL();zeigeLauf();
+}
+function schluss(setze){
+  if(N) N.pauseStopp();const n=L.saetze.length, dauer=Math.max(1,Math.min(600,Math.round((Date.now()-L.start)/60000)));
+  setze(`<h1>${n?"Stark, fertig!":"Training beenden?"}</h1><p>${n?n+(n===1?" Satz":" Sätze")+" eingetragen.":"Du hast noch nichts eingetragen."}</p>
+  ${n?`<label>Dauer in Minuten<input id="da" inputmode="numeric" value="${dauer}"></label>${L.typ==="bouldern"?`<label>Höchste Stufe, die du geschafft hast<input id="gr" placeholder="zum Beispiel 7"></label>`:""}<label>Notiz für Claude (freiwillig)<textarea id="no" rows="3" placeholder="Was lief gut, was hat gezwickt?"></textarea></label>`:""}
+  <div class="unten">${n?`<button class="pri voll" id="sp">Speichern</button>`:""}<button class="voll" id="wm">Doch weitermachen</button><button class="leise voll" id="weg">Verwerfen</button></div>`);
+  $("#ende").hidden=true;
+  $("#wm").onclick=()=>{if(L.i>=L.slots.length){L.i=L.slots.length-1}if(L.i<0) L.phase="aufw";else L.phase="satz";merkeL();zeigeLauf()};
+  $("#weg").onclick=e=>{const b=e.target;if(!b.dataset.ja&&n){b.dataset.ja=1;b.textContent="Wirklich alles verwerfen?";return}L=null;merkeL();zuLauf()};
+  if($("#sp")) $("#sp").onclick=()=>{
+    const t={id:L.id,datum:L.datum,einheit:L.einheit,titel:L.titel,woche:L.woche,dauer:parseInt($("#da").value)||dauer,grad:$("#gr")?$("#gr").value.trim():"",notiz:$("#no").value.trim(),saetze:L.saetze.map(({slot,...s})=>s)};
+    S.trainings=[t,...S.trainings.filter(x=>x.id!==t.id)].sort((a,b)=>b.datum.localeCompare(a.datum));L=null;merkeL();rein("PUT","/api/training",t);erinnern();seite="heute";zuLauf();toast("Gespeichert")};
+}
+function zuLauf(){clearInterval(uhr);$("#lauf").hidden=true;if(N) N.wach(false);zeige()}
+
+/* ---- Start ---- */
+window.zurueck=()=>{if(!$("#lauf").hidden){zuLauf();return true}if(!$("#nav").hidden&&seite!=="heute"){zeige("heute");return true}return false};
+addEventListener("online",lade);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&code&&S) lade()});
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(!code) anmelden();else{if(S){erinnern();zeige();if(L) zeigeLauf()}lade()}
+</script>
+</body>
+</html>

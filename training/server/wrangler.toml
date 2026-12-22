@@ -1,0 +1,28 @@
+# Server für Justins Trainings-App (Cloudflare Worker, kostenloser Plan)
+name = "trainings-app"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[assets]
+directory = "../web"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Store"]
+
+[vars]
+# SHA-256 des Zugangscodes. Der Code selbst steht nirgends im Repo.
+TOKEN_HASH = "e6c82a2fc264ea06934abda5cd591f2742a70b6bfc5698bd1b56d352f99dd88a"
+# Coach-Antworten: Anbieter und Modelle werden der Reihe nach probiert
+ANBIETER = "gemini,nvidia"
+NVIDIA_MODELLE = "google/gemma-4-31b-it"
+GEMINI_MODELLE = "gemini-3.5-flash-lite,gemini-3.6-flash"
+# Sprachnachrichten versteht nur Gemini
+AUDIO_MODELLE = "gemini-3.5-flash-lite,gemini-3.6-flash"
+WARTEZEIT_MS = "30000"

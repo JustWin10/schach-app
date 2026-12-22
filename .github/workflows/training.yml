@@ -1,0 +1,168 @@
+name: Trainings-App bauen
+
+# Läuft bei jeder Änderung auf main: Server (mit App) zu Cloudflare, danach APK bauen
+# und als Release "training" bereitstellen.
+on:
+  push:
+    branches: [main]
+    paths: ["training/**", ".github/workflows/training.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: training
+  cancel-in-progress: false
+
+env:
+  WORKER_NAME: trainings-app
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  server:
+    name: Server veröffentlichen
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.adresse.outputs.url }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Secrets prüfen
+        run: |
+          fehlt=0
+          for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!n}" ]; then echo "::error::Secret $n fehlt (Settings → Secrets and variables → Actions)"; fehlt=1; fi
+          done
+          if [ -z "$NVIDIA_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then echo "::error::Weder NVIDIA_API_KEY noch GEMINI_API_KEY ist gesetzt"; fehlt=1; fi
+          [ -z "$NVIDIA_API_KEY" ] && echo "::warning::NVIDIA_API_KEY fehlt, es wird nur Gemini benutzt"
+          [ -z "$GEMINI_API_KEY" ] && echo "::warning::GEMINI_API_KEY fehlt, es gibt keinen Ersatz für NVIDIA"
+          exit $fehlt
+
+      - name: workers.dev-Adresse sicherstellen
+        id: adresse
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          sub=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -r '.result.subdomain // empty')
+          if [ -z "$sub" ]; then
+            wunsch="schach-$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9-')"
+            echo "Noch keine workers.dev-Adresse, lege $wunsch an"
+            antwort=$(curl -sS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+              --data "{\"subdomain\":\"$wunsch\"}" "$api")
+            echo "$antwort" | jq -c '{success, errors}'
+            sub=$(echo "$antwort" | jq -r '.result.subdomain // empty')
+          fi
+          if [ -z "$sub" ]; then
+            echo "::error::Konnte keine workers.dev-Adresse anlegen. Einmal im Cloudflare-Dashboard unter Workers & Pages eine Subdomain wählen."
+            exit 1
+          fi
+          echo "url=https://$WORKER_NAME.$sub.workers.dev" >> "$GITHUB_OUTPUT"
+          echo "Adresse: https://$WORKER_NAME.$sub.workers.dev"
+
+      - name: Server und App hochladen
+        working-directory: training/server
+        run: npx --yes wrangler@4 deploy
+
+      - name: KI-Keys im Server hinterlegen
+        working-directory: training/server
+        run: |
+          umask 077
+          f=$(mktemp)
+          jq -n --arg n "$NVIDIA_API_KEY" --arg g "$GEMINI_API_KEY" \
+            '{NVIDIA_API_KEY:$n, GEMINI_API_KEY:$g} | with_entries(select(.value != ""))' > "$f"
+          npx --yes wrangler@4 secret bulk "$f"
+          rm -f "$f"
+
+      # Prüft jeden eingetragenen KI-Anbieter direkt mit den Keys. Das Ergebnis steht als
+      # Hinweis am Lauf; ein Fehler hier stoppt nichts, der Server nimmt dann den nächsten Anbieter.
+      - name: KI-Test
+        continue-on-error: true
+        run: |
+          modelle() { grep -E "^$1 *=" training/server/wrangler.toml | sed -E 's/^[^"]*"([^"]*)".*/\1/' | tr ',' '\n' | tr -d ' ' | grep -v '^$' || true; }
+          teste() {
+            t0=$(date +%s%3N)
+            code=$(curl -sS -o ki.json -w '%{http_code}' --max-time 60 -H "Authorization: Bearer $3" -H "Content-Type: application/json" \
+              -d "{\"model\":\"$4\",\"messages\":[{\"role\":\"user\",\"content\":\"Antworte nur mit dem Wort: bereit\"}],\"max_tokens\":300}" "$2" || echo 000)
+            ms=$(( $(date +%s%3N) - t0 ))
+            text=$(jq -r 'if type=="array" then .[0] else . end | .choices[0].message.content // .error.message // .detail // .title // empty' ki.json 2>/dev/null | tr '\n' ' ' | cut -c1-80)
+            if [ "$code" = 200 ]; then echo "::notice::KI-Test $1 $4: ok in $((ms/1000)).$(( (ms%1000)/100 )) s – $text"
+            else echo "::warning::KI-Test $1 $4: HTTP $code – $text"; fi
+            rm -f ki.json
+          }
+          if [ -n "$NVIDIA_API_KEY" ]; then for m in $(modelle NVIDIA_MODELLE); do teste NVIDIA https://integrate.api.nvidia.com/v1/chat/completions "$NVIDIA_API_KEY" "$m"; done; fi
+          if [ -n "$GEMINI_API_KEY" ]; then for m in $(modelle GEMINI_MODELLE); do teste Gemini https://generativelanguage.googleapis.com/v1beta/openai/chat/completions "$GEMINI_API_KEY" "$m"; done; fi
+
+      - name: Sprachtest
+        continue-on-error: true
+        run: |
+          [ -z "$GEMINI_API_KEY" ] && { echo "::warning::Ohne GEMINI_API_KEY gehen keine Sprachnachrichten"; exit 0; }
+          sudo apt-get install -y -qq espeak-ng >/dev/null
+          espeak-ng -v de -s 140 -w probe.wav "Ich möchte mehr Klimmzüge machen"
+          for m in $(grep -E '^AUDIO_MODELLE' training/server/wrangler.toml | sed -E 's/^[^"]*"([^"]*)".*/\1/' | tr ',' ' '); do
+            base64 -w0 probe.wav | jq -Rs '{contents:[{role:"user",parts:[{text:"Schreibe die Sprachnachricht wörtlich auf."},{inline_data:{mime_type:"audio/wav",data:.}}]}]}' > frage.json
+            code=$(curl -sS -o ki.json -w '%{http_code}' --max-time 60 -H "x-goog-api-key: $GEMINI_API_KEY" -H "Content-Type: application/json" -d @frage.json "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent" || echo 000)
+            echo "::notice::Sprachtest $m: HTTP $code – $(jq -r '[.candidates[0].content.parts[]?.text] | join(" ") // .error.message // empty' ki.json 2>/dev/null | cut -c1-100)"
+          done
+
+      - name: Kurztest
+        run: |
+          url="${{ steps.adresse.outputs.url }}"
+          for i in $(seq 1 24); do
+            if out=$(curl -fsS "$url/api/health" 2>/dev/null); then echo "$out"; exit 0; fi
+            sleep 5
+          done
+          echo "::warning::Der Server antwortet noch nicht unter $url. Neue workers.dev-Adressen brauchen manchmal ein paar Minuten."
+
+  apk:
+    name: APK bauen
+    needs: server
+    runs-on: ubuntu-latest
+    env:
+      SCHLUESSEL_GEHEIMNIS: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      # Gleicher Signierschlüssel wie bei der Schach-App (android/release.p12)
+      - name: Signierschlüssel
+        run: |
+          pw=$(printf '%s' "schach-apk:$SCHLUESSEL_GEHEIMNIS" | sha256sum | cut -c1-48)
+          echo "::add-mask::$pw"
+          echo "KS_PW=$pw" >> "$GITHUB_ENV"
+          keytool -list -storetype PKCS12 -keystore android/release.p12 -storepass "$pw" >/dev/null || { echo "::error::Signierschlüssel passt nicht. Erst die Schach-App neu bauen lassen."; exit 1; }
+
+      - name: APK bauen
+        working-directory: training/android
+        run: gradle assembleRelease --no-daemon -PappUrl="${{ needs.server.outputs.url }}/" -PversionCode=${{ github.run_number }}
+
+      - name: Release aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp training/android/app/build/outputs/apk/release/app-release.apk training.apk
+          url="${{ needs.server.outputs.url }}"
+          notes=$(printf 'Justins Trainings-App, Version 1.%s (%s)\n\nAPK unten herunterladen und installieren.\n\nServer: %s' \
+            "${{ github.run_number }}" "$(TZ=Europe/Berlin date '+%d.%m.%Y %H:%M')" "$url")
+          if gh release view training >/dev/null 2>&1; then
+            gh release edit training --title "Justins Trainings-App" --notes "$notes"
+          else
+            gh release create training --title "Justins Trainings-App" --notes "$notes" --latest=false
+          fi
+          gh release upload training training.apk --clobber

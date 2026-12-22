@@ -10,3 +10,8 @@ server/node_modules/
 .dev.vars
 # Sonstiges
 .DS_Store
+# Trainings-App
+training/android/.gradle/
+training/android/build/
+training/android/app/build/
+training/server/.wrangler/
