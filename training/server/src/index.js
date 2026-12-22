@@ -127,7 +127,7 @@ async function kiText(env, messages, log) {
 async function verstehe(env, audio, D, log) {
   if (!env.GEMINI_API_KEY) { log.push("GEMINI_API_KEY fehlt"); return null; }
   const auftrag = "Schreibe diese deutsche Sprachnachricht wörtlich als Text auf. Es geht um Calisthenics, Krafttraining und Bouldern. Schreibe Fachbegriffe richtig, auch wenn sie undeutlich oder falsch ausgesprochen sind, zum Beispiel: "
-    + D.uebungen.map((u) => u.name).join(", ") + ", Muscle-up, Front Lever, Dyno, Heelhook, Campusboard. Lass Ähs weg. Gib nur den Text aus. Hörst du keine Sprache, gib nur [leer] aus.";
+    + D.uebungen.map((u) => u.name).join(", ") + ", Muscle-up, Front Lever, Dyno, Heelhook, Campusboard. Er spricht oft schnell oder nuschelt. Ergibt ein Wort im Satz keinen Sinn, nimm das ähnlich klingende Wort, das passt, zum Beispiel „einen Muscle-up schaffen“ statt „einen Muscle-up-Marsch machen“. Lass Ähs weg. Gib nur den Text aus, ohne Zeitangaben und ohne Formatierung. Hörst du keine Sprache, gib nur [leer] aus.";
   for (const model of liste(env.AUDIO_MODELLE)) {
     try {
       const j = await mitFrist(GEMINI_NATIV + model + ":generateContent", {
@@ -286,6 +286,8 @@ Letzte Trainings:
 ${letzte}
 Justin schickt Fragen oder eigene Ideen. Antworte auf Deutsch, per Du, in höchstens 5 kurzen, einfachen Sätzen, ehrlich und konkret. Passt eine Idee nicht oder wird es zu viel, sag das klar.
 Bei einer Idee für den Plan: Schätze ein, ob sie gut ist, an welchem Tag sie passt, ob es damit zu viel wird und welche Übung dafür rausfliegen oder getauscht werden sollte. Du änderst den Plan nicht selbst, das macht Claude später. Behaupte also nie, etwas sei schon eingebaut.
+Die Nachrichten kommen oft aus einer Spracherkennung und können Hörfehler enthalten. Klingt ein Begriff seltsam oder kennst du die Übung nicht, tu nicht so, als gäbe es sie, sondern nimm das Naheliegende an oder frag kurz nach (dann idee null).
+Ist ein Ziel noch zu früh, sag nicht nur nein, sondern nenne den ersten konkreten Schritt dorthin und ab wann es passt.
 Bei Schmerzen: Übung weglassen, bei starken oder anhaltenden Schmerzen zum Arzt.
 Antworte nur mit JSON: {"antwort":"...","idee":null} oder bei einer Idee für den Plan {"antwort":"...","idee":{"kurz":"Idee in wenigen Wörtern","urteil":"gut|geht|lieber nicht","tag":"Wochentag oder leer","zu_viel":true|false,"ersetzt":"Übung oder leer"}}`;
     const alt = (await this.chat()).slice(-8).map((x) => ({ role: x.von === "ich" ? "user" : "assistant", content: x.text }));
